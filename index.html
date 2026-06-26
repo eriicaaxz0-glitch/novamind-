@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Novamind Lab</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: black;
+  color: hotpink;
+}
+
+header {
+  text-align: center;
+  padding: 12px;
+  border-bottom: 1px solid hotpink;
+  font-size: 20px;
+}
+
+/* Layout */
+#game {
+  display: flex;
+  height: 90vh;
+}
+
+/* LEFT PANEL */
+#stations {
+  width: 25%;
+  border-right: 1px solid hotpink;
+  padding: 10px;
+}
+
+/* CENTER */
+#scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* RIGHT PANEL */
+#inventory {
+  width: 25%;
+  border-left: 1px solid hotpink;
+  padding: 10px;
+}
+
+/* HOTSPOTS (Point & Click objects) */
+.hotspot {
+  width: 180px;
+  padding: 12px;
+  margin: 10px;
+  border: 1px solid hotpink;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hotspot:hover {
+  background: hotpink;
+  color: black;
+}
+
+/* LOG */
+#log {
+  margin-top: 15px;
+  width: 80%;
+  height: 120px;
+  border: 1px solid hotpink;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+/* DRAG DROP AREA */
+.dropzone {
+  width: 200px;
+  height: 80px;
+  border: 1px dashed hotpink;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>
+</head>
+
+<body>
+
+<header>🧬 NOVAMIND LAB: THE BREACH PROTOCOL</header>
+
+<div id="game">
+
+<!-- LEFT -->
+<div id="stations">
+  <h3>Stations</h3>
+
+  <div class="hotspot" onclick="microscope()">🔬 Microscope</div>
+  <div class="hotspot" onclick="openChem()">⚗️ Chemistry</div>
+  <div class="hotspot" onclick="core()">💾 Core Console</div>
+</div>
+
+<!-- CENTER -->
+<div id="scene">
+
+  <h2 id="status">System Locked. Restore Lab.</h2>
+
+  <button onclick="startGame()">INITIATE SEQUENCE</button>
+
+  <div id="chemPanel" style="display:none;">
+    <p>Drag sample into reaction zone:</p>
+
+    <div draggable="true" ondragstart="drag(event)" id="A7" class="hotspot">
+      A7 Sample
+    </div>
+
+    <div class="dropzone" ondrop="drop(event)" ondragover="allowDrop(event)">
+      DROP ZONE
+    </div>
+  </div>
+
+  <div id="corePanel" style="display:none;">
+    <p>Enter Final Code:</p>
+    <input id="code" placeholder="RA7/delta/9"/>
+    <button onclick="submitCore()">UNLOCK</button>
+  </div>
+
+  <div id="log"></div>
+
+</div>
+
+<!-- RIGHT -->
+<div id="inventory">
+  <h3>Inventory</h3>
+  <div id="items"></div>
+</div>
+
+</div>
+
+<script>
+
+let inventory = [];
+let stage = 0;
+
+function log(msg){
+  document.getElementById("log").innerHTML += msg + "<br>";
+}
+
+function updateInventory(){
+  document.getElementById("items").innerHTML =
+    inventory.map(i => "🧪 " + i).join("<br>");
+}
+
+function startGame(){
+  stage = 1;
+  log("Analyst online...");
+  document.getElementById("status").innerText =
+    "Welcome Analyst. Begin at Microscope Station.";
+}
+
+/* 🔬 MICROSCOPE */
+function microscope(){
+  if(stage < 1) return;
+
+  log("Microscope scan complete.");
+  log("Mutation Marker Found: A7");
+
+  if(!inventory.includes("A7")){
+    inventory.push("A7");
+    updateInventory();
+  }
+
+  stage = 2;
+}
+
+/* ⚗️ CHEMISTRY */
+function openChem(){
+  if(stage < 2) return;
+
+  document.getElementById("chemPanel").style.display = "block";
+  log("Chemistry station unlocked.");
+}
+
+/* DRAG DROP */
+function allowDrop(ev){
+  ev.preventDefault();
+}
+
+function drag(ev){
+  ev.dataTransfer.setData("text", ev.target.id);
+}
+
+function drop(ev){
+  ev.preventDefault();
+
+  let data = ev.dataTransfer.getData("text");
+
+  if(data === "A7"){
+    log("Reaction successful!");
+    log("Key created: RA7");
+
+    if(!inventory.includes("RA7")){
+      inventory.push("RA7");
+      updateInventory();
+    }
+
+    stage = 3;
+    document.getElementById("corePanel").style.display = "block";
+  }
+}
+
+/* 💾 CORE */
+function core(){
+  if(stage < 3) return;
+
+  log("Core console accessed.");
+}
+
+function submitCore(){
+  let input = document.getElementById("code").value;
+
+  if(input === "RA7/delta/9"){
+    log("SYSTEM RESTORED ✔");
+    document.getElementById("status").innerText =
+      "Novamind Lab Online - Data Restored";
+  } else {
+    log("ACCESS DENIED ❌");
+  }
+}
+
+</script>
+
+</body>
+</html>
